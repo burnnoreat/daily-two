@@ -1,0 +1,13 @@
+{
+  "name": "每日两站",
+  "short_name": "每日两站",
+  "description": "每天一条好看，一条有趣。私人收藏。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f4ef",
+  "theme_color": "#f6f4ef",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

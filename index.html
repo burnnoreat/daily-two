@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6f4ef">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="每日两站">
+  <title>每日两站</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="stylesheet" href="style.css?v=e588a4a9">
+</head>
+<body>
+  <!-- 未登录：只渲染登录框 -->
+  <main id="login-view" class="login-wrap">
+    <div class="login-card">
+      <div class="brand-mark" aria-hidden="true">
+        <span class="mark-a"></span><span class="mark-b"></span>
+      </div>
+      <h1 id="login-title" class="login-title">每日两站</h1>
+      <p class="login-sub">每天一条「好看」，一条「有趣」<br>私人收藏，邮箱登录后可见</p>
+
+      <form id="email-form" class="login-form">
+        <label class="field-label" for="email-input">邮箱地址</label>
+        <input id="email-input" class="text-input" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" required>
+        <button id="send-code-btn" class="btn btn-primary" type="submit">获取 6 位验证码</button>
+      </form>
+
+      <form id="code-form" class="login-form" hidden>
+        <div class="code-sent-tip">验证码已发送至 <strong id="sent-email-label"></strong><br>没收到请先看「垃圾邮件」，10 分钟内有效</div>
+        <label class="field-label" for="code-input">6 位验证码</label>
+        <input id="code-input" class="text-input code-input" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" placeholder="000000" required>
+        <button id="verify-btn" class="btn btn-primary" type="submit">登录</button>
+        <div class="login-links">
+          <button id="back-email-btn" class="btn-text" type="button">换个邮箱</button>
+          <button id="resend-btn" class="btn-text" type="button" disabled>重新发送</button>
+        </div>
+      </form>
+
+      <p id="login-msg" class="login-msg" role="alert"></p>
+      <p id="session-checking" class="login-sub" style="margin-top:16px">正在检查登录状态…</p>
+    </div>
+  </main>
+
+  <!-- 登录后内容容器：未登录时保持空且隐藏 -->
+  <div id="app-view" class="app-shell" hidden>
+    <div id="run-fail-banner" class="fail-banner" role="alert" hidden></div>
+
+    <header class="topbar">
+      <div>
+        <h1 id="site-title" class="site-title">每日两站</h1>
+        <div id="topbar-date" class="topbar-date"></div>
+      </div>
+      <div class="topbar-actions">
+        <button id="refresh-btn" class="btn-ghost" type="button" title="刷新数据">刷新</button>
+        <button id="logout-btn" class="btn-ghost" type="button">退出</button>
+      </div>
+    </header>
+    <div id="user-line" class="user-line"></div>
+
+    <section class="section" aria-labelledby="today-h">
+      <div class="section-head">
+        <h2 id="today-h" class="section-title">今天</h2>
+        <span id="today-status-note" class="section-meta"></span>
+      </div>
+      <div id="today-grid" class="today-grid"></div>
+    </section>
+
+    <section class="section" aria-labelledby="history-h">
+      <div class="section-head">
+        <h2 id="history-h" class="section-title">历史记录</h2>
+        <span id="history-count" class="section-meta"></span>
+      </div>
+      <div class="filter-bar">
+        <input id="search-input" class="text-input search-input" type="search" placeholder="搜索笔记内容…" aria-label="搜索笔记内容">
+      </div>
+      <div id="tag-filters" class="tag-filters" role="group" aria-label="按标签筛选"></div>
+      <div id="history-list" class="history-list"></div>
+    </section>
+
+    <footer class="footer">数据存于你自己的 Supabase 数据库 · 笔记只存不分析</footer>
+  </div>
+
+  <script src="vendor-supabase.js?v=e588a4a9"></script>
+  <script src="config.js?v=e588a4a9"></script>
+  <script src="app.js?v=e588a4a9"></script>
+</body>
+</html>
