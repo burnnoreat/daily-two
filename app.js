@@ -32,6 +32,7 @@
 
   var currentEmail = '';
   var resendTimer = null;
+  var sendCooldownTimer = null;
   var items = [];
   var notesMap = new Map();   // item_id -> { body, updated_at }
   var noteStates = new Map(); // item_id -> note state
@@ -81,9 +82,29 @@
     }, 1000);
   }
 
+  function startSendCooldown(sec) {
+    clearInterval(sendCooldownTimer);
+    var left = Math.max(1, sec);
+    sendBtn.disabled = true;
+    sendBtn.textContent = left + ' 秒后重发';
+    sendCooldownTimer = setInterval(function () {
+      left -= 1;
+      if (left <= 0) {
+        clearInterval(sendCooldownTimer);
+        sendCooldownTimer = null;
+        sendBtn.disabled = false;
+        sendBtn.textContent = '获取 6 位验证码';
+      } else {
+        sendBtn.textContent = left + ' 秒后重发';
+      }
+    }, 1000);
+  }
+
   async function sendCode(email) {
+    if (sendCooldownTimer) return;
     sendBtn.disabled = true;
     setMsg('');
+    var cooling = false;
     try {
       var res = await sb.auth.signInWithOtp({
         email: email,
@@ -96,18 +117,27 @@
       codeForm.hidden = false;
       codeInput.value = '';
       setTimeout(function () { codeInput.focus(); }, 80);
-      setMsg('验证码已发送，请查收邮件', true);
+      setMsg('验证码已发送，请查收邮件（10 分钟内有效）', true);
       startResendCountdown(60);
     } catch (e) {
       var m = (e && e.message) || String(e);
       if (/signups not allowed|User not found|not allowed/i.test(m)) {
         m = '该邮箱未在本站开通登录权限';
-      } else if (/rate limit|too many|security purposes/i.test(m)) {
-        m = '发送太频繁了，请 1 分钟后再试（或看邮箱里是否已有未用的验证码）';
+      } else if (/security purposes.*after (\d+) seconds/i.test(m) || /rate limit|too many|security purposes/i.test(m)) {
+        var match = m.match(/after (\d+) seconds/i);
+        var secs = match ? Math.max(5, parseInt(match[1], 10)) : 60;
+        m = '同一邮箱发信间隔为 1 分钟，请等倒计时结束再点（邮箱里最近 10 分钟内刚收到、还没用过的验证码也可以直接输入登录）';
+        cooling = true;
+        startSendCooldown(secs);
+        startResendCountdown(secs);
+      } else if (/over_request_rate_limit|request rate/i.test(m)) {
+        m = '请求太频繁了，请稍候 1 分钟再试';
+        cooling = true;
+        startSendCooldown(60);
       }
       setMsg('发送失败：' + m, false);
     } finally {
-      sendBtn.disabled = false;
+      if (!cooling) sendBtn.disabled = false;
     }
   }
 
