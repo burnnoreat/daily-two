@@ -124,7 +124,7 @@
     verifyBtn.disabled = true;
     setMsg('');
     try {
-      var res = await sb.auth.verifyOtp({ email: currentEmail, token: code, type: 'email' });
+      var res = await sb.auth.verifyOtp({ email: currentEmail, token: code, type: 'magiclink' });
       if (res.error) throw res.error;
       setMsg('登录成功', true);
       if (res.data && res.data.session) await enterApp();
